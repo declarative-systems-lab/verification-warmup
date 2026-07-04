@@ -1,0 +1,40 @@
+services:
+  - name: frontend
+    subsets: [stable]
+  - name: checkout
+    subsets: [v1, v2-stable]
+  - name: payment
+    subsets: [stable]
+  - name: auth
+    subsets: [stable]
+
+routes:
+  - host: checkout
+    rules:
+      - match:
+          headers:
+            x-beta: "true"
+        destination:
+          service: checkout
+          subset: v2-stable
+      - match:
+          headers:
+            x-beta: "false"        # together with rule above: boolean exhaustive, no gap
+        destination:
+          service: checkout
+          subset: v1
+
+  - host: payment
+    rules:
+      - match:
+          headers:
+            x-internal: "true"
+        destination:
+          service: payment
+          subset: stable
+      - match:
+          headers:
+            x-internal: "false"
+        destination:
+          service: auth
+          subset: stable

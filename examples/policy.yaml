@@ -1,0 +1,8 @@
+# Isolation policies: traffic from `from` must never be forwarded directly to `to`.
+# The verifier checks that no combination of headers can route a request
+# from the source service to the forbidden destination.
+isolation:
+  - name: payment-requires-auth
+    deny:
+      from: frontend
+      to: payment

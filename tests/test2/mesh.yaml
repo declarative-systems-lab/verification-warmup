@@ -1,0 +1,19 @@
+services:
+  - name: checkout
+    subsets: [v1, v2-stable]
+
+routes:
+  - host: checkout
+    rules:
+      - match:
+          headers:
+            x-beta: "true"
+        destination:
+          service: checkout
+          subset: v2-stable
+      - match:
+          headers:
+            x-canary: "true"       # BUG: x-beta=false AND x-canary=false has no match
+        destination:
+          service: checkout
+          subset: v1

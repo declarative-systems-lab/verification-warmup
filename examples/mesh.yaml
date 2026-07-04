@@ -1,0 +1,38 @@
+services:
+  - name: frontend
+    subsets: [stable]
+  - name: checkout
+    subsets: [v1, v2-stable]
+  - name: payment
+    subsets: [stable]
+  - name: auth
+    subsets: [stable]
+
+# VirtualService-style routing rules.
+# Each entry defines how traffic arriving at `host` is forwarded.
+# Rules are evaluated top-to-bottom; first match wins.
+# A rule with no `match` block is a catch-all default.
+routes:
+  - host: checkout
+    rules:
+      - match:
+          headers:
+            x-beta: "true"
+        destination:
+          service: checkout
+          subset: v2-stable
+      - destination:          # catch-all — no match block means always matches
+          service: checkout
+          subset: v1
+
+  - host: payment
+    rules:
+      - match:
+          headers:
+            x-internal: "true"
+        destination:
+          service: payment
+          subset: stable
+      - destination:
+          service: auth        # unauthenticated requests go to auth, not payment
+          subset: stable

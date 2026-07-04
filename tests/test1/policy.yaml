@@ -1,0 +1,5 @@
+isolation:
+  - name: payment-requires-auth
+    deny:
+      from: frontend
+      to: payment

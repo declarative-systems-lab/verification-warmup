@@ -1,0 +1,23 @@
+services:
+  - name: frontend
+    subsets: [stable]
+  - name: payment
+    subsets: [stable]
+  - name: auth
+    subsets: [stable]
+
+routes:
+  - host: payment
+    rules:
+      - match:
+          headers:
+            x-internal: "true"
+        destination:
+          service: payment
+          subset: stable
+      - match:
+          headers:
+            x-internal: "false"
+        destination:
+          service: payment         # BUG: should go to auth; x-internal=false means unauthenticated
+          subset: stable

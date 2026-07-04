@@ -1,0 +1,40 @@
+services:
+  - name: frontend
+    subsets: [stable]
+  - name: orders
+    subsets: [v1, v2]
+  - name: payment
+    subsets: [stable]
+  - name: auth
+    subsets: [stable]
+
+routes:
+  - host: orders
+    rules:
+      - match:
+          headers:
+            x-beta: "true"
+        destination:
+          service: orders
+          subset: v2
+      - match:
+          headers:
+            x-beta: "false"
+        destination:
+          service: orders
+          subset: v1
+
+  - host: payment
+    rules:
+      - match:
+          headers:
+            x-internal: "true"
+        destination:
+          service: payment
+          subset: stable
+      - match:
+          headers:
+            x-internal: "false"
+        destination:
+          service: auth            # unauthenticated → auth, never payment directly
+          subset: stable
